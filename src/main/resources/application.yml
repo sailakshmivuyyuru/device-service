@@ -1,1 +1,15 @@
-spring.application.name: device-service
+spring:
+  application:
+    name: device-service
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+  datasource:
+    username: "myuser"
+    password: "secret"
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
