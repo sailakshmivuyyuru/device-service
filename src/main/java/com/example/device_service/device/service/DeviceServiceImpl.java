@@ -53,7 +53,9 @@ public class DeviceServiceImpl implements DeviceService {
   @Override
   @Transactional(readOnly = true)
   public List<DeviceResponse> getByBrand(String brand) {
-    return repository.findByBrandIgnoreCaseAndDeletedFalse(brand.trim()).stream().map(mapper::toResponse).toList();
+    return repository.findByBrandIgnoreCaseAndDeletedFalse(brand.trim()).stream()
+        .map(mapper::toResponse)
+        .toList();
   }
 
   @Override
@@ -65,11 +67,9 @@ public class DeviceServiceImpl implements DeviceService {
   @Override
   @Transactional(readOnly = true)
   public List<DeviceResponse> getByBrandAndState(String brand, DeviceState state) {
-    return repository
-            .findByBrandIgnoreCaseAndStateAndDeletedFalse(brand.trim(), state)
-            .stream()
-            .map(mapper::toResponse)
-            .toList();
+    return repository.findByBrandIgnoreCaseAndStateAndDeletedFalse(brand.trim(), state).stream()
+        .map(mapper::toResponse)
+        .toList();
   }
 
   @Override
@@ -98,7 +98,8 @@ public class DeviceServiceImpl implements DeviceService {
   public void delete(UUID id) {
     Device device = findDevice(id);
     if (device.getState() == DeviceState.IN_USE) {
-      throw new DeviceDeletionNotAllowedException("Cannot delete a device that is currently in use.");
+      throw new DeviceDeletionNotAllowedException(
+          "Cannot delete a device that is currently in use.");
     }
     device.setDeleted(true);
   }
@@ -109,7 +110,7 @@ public class DeviceServiceImpl implements DeviceService {
       boolean brandChanged = newBrand != null && !device.getBrand().equals(newBrand.trim());
       if (nameChanged || brandChanged) {
         throw new DeviceInUseModificationException(
-                "Name and brand cannot be changed while the device is in use.");
+            "Name and brand cannot be changed while the device is in use.");
       }
     }
   }

@@ -87,8 +87,7 @@ class GlobalExceptionHandlerTest {
 
   @Test
   void handleValidationException_includesFieldErrors() throws NoSuchMethodException {
-    DeviceCreateRequest body =
-        new DeviceCreateRequest("Name", "Brand", DeviceState.AVAILABLE);
+    DeviceCreateRequest body = new DeviceCreateRequest("Name", "Brand", DeviceState.AVAILABLE);
     BindingResult bindingResult = new BeanPropertyBindingResult(body, "deviceCreateRequest");
     bindingResult.addError(
         new FieldError("deviceCreateRequest", "name", "Device name is required"));
@@ -118,7 +117,8 @@ class GlobalExceptionHandlerTest {
     when(violation.getPropertyPath()).thenReturn(path);
     when(violation.getMessage()).thenReturn("must not be null");
 
-    ConstraintViolationException ex = new ConstraintViolationException("Validation failed", Set.of(violation));
+    ConstraintViolationException ex =
+        new ConstraintViolationException("Validation failed", Set.of(violation));
 
     ResponseEntity<ErrorResponse> response = handler.handleConstraintViolation(ex, request);
 

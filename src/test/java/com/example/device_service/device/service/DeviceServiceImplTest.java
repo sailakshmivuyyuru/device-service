@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.example.device_service.device.api.dto.DeviceCreateRequest;
@@ -139,11 +139,13 @@ class DeviceServiceImplTest {
 
   @Test
   void getByBrandAndState_trimsBrandAndDelegates() {
-    when(repository.findByBrandIgnoreCaseAndStateAndDeletedFalse("Random Brand", DeviceState.AVAILABLE))
+    when(repository.findByBrandIgnoreCaseAndStateAndDeletedFalse(
+            "Random Brand", DeviceState.AVAILABLE))
         .thenReturn(List.of(savedEntity));
     when(mapper.toResponse(savedEntity)).thenReturn(response);
 
-    List<DeviceResponse> result = service.getByBrandAndState("  Random Brand ", DeviceState.AVAILABLE);
+    List<DeviceResponse> result =
+        service.getByBrandAndState("  Random Brand ", DeviceState.AVAILABLE);
 
     assertThat(result).containsExactly(response);
 

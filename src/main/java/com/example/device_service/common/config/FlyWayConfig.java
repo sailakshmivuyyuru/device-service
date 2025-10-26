@@ -11,15 +11,18 @@ import org.springframework.core.env.Environment;
 @Configuration
 @RequiredArgsConstructor
 public class FlyWayConfig {
-    private final Environment environment;
-    
-    @Bean(initMethod = "migrate")
-    @ConditionalOnProperty(value = "spring.flyway.enabled", havingValue = "true", matchIfMissing = true)
-    public Flyway flyway(DataSource dataSource) {
-        return Flyway.configure()
-                .dataSource(dataSource)
-                .locations(environment.getRequiredProperty("spring.flyway.locations"))
-                .baselineOnMigrate(true)
-                .load();
-    }
+  private final Environment environment;
+
+  @Bean(initMethod = "migrate")
+  @ConditionalOnProperty(
+      value = "spring.flyway.enabled",
+      havingValue = "true",
+      matchIfMissing = true)
+  public Flyway flyway(DataSource dataSource) {
+    return Flyway.configure()
+        .dataSource(dataSource)
+        .locations(environment.getRequiredProperty("spring.flyway.locations"))
+        .baselineOnMigrate(true)
+        .load();
+  }
 }

@@ -4,13 +4,13 @@ import lombok.Getter;
 
 @Getter
 public enum DeviceState {
-    AVAILABLE("available"),
-    IN_USE("in-use"),
-    INACTIVE("inactive");
+  AVAILABLE("available"),
+  IN_USE("in-use"),
+  INACTIVE("inactive");
 
-    private final String name;
+  private final String name;
 
-    DeviceState(String name) {
-        this.name = name;
-    }
+  DeviceState(String name) {
+    this.name = name;
+  }
 }

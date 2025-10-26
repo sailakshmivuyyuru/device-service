@@ -4,12 +4,12 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -92,7 +92,11 @@ class DeviceControllerIntegrationTest {
   void getDevices_withBrandAndStateUsesCombinedLookup() throws Exception {
     DeviceResponse response =
         new DeviceResponse(
-            UUID.randomUUID(), "Laptop", "Random Brand", DeviceState.INACTIVE, OffsetDateTime.now());
+            UUID.randomUUID(),
+            "Laptop",
+            "Random Brand",
+            DeviceState.INACTIVE,
+            OffsetDateTime.now());
     when(deviceService.getByBrandAndState("Random Brand", DeviceState.INACTIVE))
         .thenReturn(List.of(response));
 
@@ -109,7 +113,11 @@ class DeviceControllerIntegrationTest {
   void getDevices_withBrandOnlyUsesBrandLookup() throws Exception {
     DeviceResponse response =
         new DeviceResponse(
-            UUID.randomUUID(), "Tablet", "Random Brand", DeviceState.AVAILABLE, OffsetDateTime.now());
+            UUID.randomUUID(),
+            "Tablet",
+            "Random Brand",
+            DeviceState.AVAILABLE,
+            OffsetDateTime.now());
     when(deviceService.getByBrand("Random Brand")).thenReturn(List.of(response));
 
     mockMvc
@@ -125,7 +133,11 @@ class DeviceControllerIntegrationTest {
   void getDevices_withStateOnlyUsesStateLookup() throws Exception {
     DeviceResponse response =
         new DeviceResponse(
-            UUID.randomUUID(), "Tablet", "Random Brand", DeviceState.AVAILABLE, OffsetDateTime.now());
+            UUID.randomUUID(),
+            "Tablet",
+            "Random Brand",
+            DeviceState.AVAILABLE,
+            OffsetDateTime.now());
     when(deviceService.getByState(DeviceState.AVAILABLE)).thenReturn(List.of(response));
 
     mockMvc
@@ -141,7 +153,11 @@ class DeviceControllerIntegrationTest {
   void getDevices_withoutFiltersReturnsAll() throws Exception {
     DeviceResponse response =
         new DeviceResponse(
-            UUID.randomUUID(), "Tablet", "Random Brand", DeviceState.AVAILABLE, OffsetDateTime.now());
+            UUID.randomUUID(),
+            "Tablet",
+            "Random Brand",
+            DeviceState.AVAILABLE,
+            OffsetDateTime.now());
     when(deviceService.getAll()).thenReturn(List.of(response));
 
     mockMvc
@@ -156,7 +172,8 @@ class DeviceControllerIntegrationTest {
   @Test
   void updateDevice_returnsUpdatedResource() throws Exception {
     UUID id = UUID.randomUUID();
-    DeviceUpdateRequest request = new DeviceUpdateRequest("Laptop", "Random Brand", DeviceState.IN_USE);
+    DeviceUpdateRequest request =
+        new DeviceUpdateRequest("Laptop", "Random Brand", DeviceState.IN_USE);
     DeviceResponse response =
         new DeviceResponse(id, "Laptop", "Random Brand", DeviceState.IN_USE, OffsetDateTime.now());
     when(deviceService.update(eq(id), eq(request))).thenReturn(response);
@@ -179,7 +196,8 @@ class DeviceControllerIntegrationTest {
     UUID id = UUID.randomUUID();
     DevicePatchRequest request = new DevicePatchRequest("Laptop", null, DeviceState.AVAILABLE);
     DeviceResponse response =
-        new DeviceResponse(id, "Laptop", "Random Brand", DeviceState.AVAILABLE, OffsetDateTime.now());
+        new DeviceResponse(
+            id, "Laptop", "Random Brand", DeviceState.AVAILABLE, OffsetDateTime.now());
     when(deviceService.patch(eq(id), eq(request))).thenReturn(response);
 
     mockMvc
@@ -199,9 +217,7 @@ class DeviceControllerIntegrationTest {
   void deleteDevice_returnsNoContent() throws Exception {
     UUID id = UUID.randomUUID();
 
-    mockMvc
-        .perform(delete("/api/devices/{id}", id))
-        .andExpect(status().isNoContent());
+    mockMvc.perform(delete("/api/devices/{id}", id)).andExpect(status().isNoContent());
 
     verify(deviceService).delete(id);
   }
@@ -209,10 +225,7 @@ class DeviceControllerIntegrationTest {
   @Test
   void createDevice_returnsBadRequestWhenValidationFails() throws Exception {
     mockMvc
-        .perform(
-            post("/api/devices")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"))
+        .perform(post("/api/devices").contentType(MediaType.APPLICATION_JSON).content("{}"))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.message").value("Validation failed"))
         .andExpect(jsonPath("$.details", hasSize(3)));
@@ -239,9 +252,7 @@ class DeviceControllerIntegrationTest {
   @Test
   void deleteDevice_returnsNotFoundWhenMissing() throws Exception {
     UUID id = UUID.randomUUID();
-    doThrow(new DeviceNotFoundException("Missing"))
-        .when(deviceService)
-        .delete(id);
+    doThrow(new DeviceNotFoundException("Missing")).when(deviceService).delete(id);
 
     mockMvc
         .perform(delete("/api/devices/{id}", id))

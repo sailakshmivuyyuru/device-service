@@ -66,10 +66,11 @@ public class DeviceController {
       description = "Returns devices with optional brand and state filters.")
   @GetMapping
   public ResponseEntity<List<DeviceResponse>> getDevices(
-          @Parameter(description = "Brand to filter by", example = "Random Brand")
-          @RequestParam(required = false) String brand,
-          @Parameter(description = "State to filter by")
-          @RequestParam(required = false) DeviceState state) {
+      @Parameter(description = "Brand to filter by", example = "Random Brand")
+          @RequestParam(required = false)
+          String brand,
+      @Parameter(description = "State to filter by") @RequestParam(required = false)
+          DeviceState state) {
     if (brand != null && state != null) {
       return ResponseEntity.ok(deviceService.getByBrandAndState(brand, state));
     } else if (brand != null) {
@@ -83,14 +84,14 @@ public class DeviceController {
   @Operation(summary = "Replace a device", description = "Updates all fields of a device.")
   @PutMapping("/{id}")
   public ResponseEntity<DeviceResponse> updateDevice(
-          @PathVariable UUID id, @Valid @RequestBody DeviceUpdateRequest request) {
+      @PathVariable UUID id, @Valid @RequestBody DeviceUpdateRequest request) {
     return ResponseEntity.ok(deviceService.update(id, request));
   }
 
   @Operation(summary = "Patch a device", description = "Updates selected fields of a device.")
   @PatchMapping("/{id}")
   public ResponseEntity<DeviceResponse> patchDevice(
-          @PathVariable UUID id, @RequestBody DevicePatchRequest request) {
+      @PathVariable UUID id, @RequestBody DevicePatchRequest request) {
     return ResponseEntity.ok(deviceService.patch(id, request));
   }
 

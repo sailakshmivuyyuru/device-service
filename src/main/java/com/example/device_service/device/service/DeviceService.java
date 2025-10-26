@@ -1,13 +1,12 @@
 package com.example.device_service.device.service;
 
-import java.util.List;
-import java.util.UUID;
-
 import com.example.device_service.device.api.dto.DeviceCreateRequest;
 import com.example.device_service.device.api.dto.DevicePatchRequest;
 import com.example.device_service.device.api.dto.DeviceResponse;
 import com.example.device_service.device.api.dto.DeviceUpdateRequest;
 import com.example.device_service.device.model.DeviceState;
+import java.util.List;
+import java.util.UUID;
 
 public interface DeviceService {
 
