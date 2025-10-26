@@ -1,5 +1,8 @@
 package com.example.device_service.device.model;
 
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,7 +12,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -21,6 +24,8 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "devices")
+@SQLRestriction("deleted = false")
+@SQLDelete(sql = "UPDATE devices SET deleted = true WHERE id=?")
 public class Device {
 
     @Id
@@ -37,8 +42,14 @@ public class Device {
     @Column(nullable = false)
     private DeviceState state;
 
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted = false;
+
     @Column(name = "creation_time", nullable = false, updatable = false)
-    private Instant creationTime;
+    private OffsetDateTime creationTime;
+
+    @Column(name = "updated_time", nullable = false)
+    private OffsetDateTime updatedTime;
 
     public Device(String name, String brand, DeviceState state) {
         this.name = name;
@@ -49,7 +60,9 @@ public class Device {
     @PrePersist
     void setCreationTime() {
         if (creationTime == null) {
-            creationTime = Instant.now();
+            creationTime = OffsetDateTime.now();
         }
+
+        updatedTime = OffsetDateTime.now();
     }
 }

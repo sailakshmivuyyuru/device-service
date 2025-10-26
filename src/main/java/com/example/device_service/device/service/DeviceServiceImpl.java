@@ -2,8 +2,12 @@ package com.example.device_service.device.service;
 
 import com.example.device_service.device.api.dto.DeviceCreateRequest;
 import com.example.device_service.device.api.dto.DeviceResponse;
+import com.example.device_service.device.exception.DeviceNotFoundException;
 import com.example.device_service.device.model.Device;
+import com.example.device_service.device.model.DeviceState;
 import com.example.device_service.device.repository.DeviceRepository;
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,5 +25,46 @@ public class DeviceServiceImpl implements DeviceService {
     Device device = mapper.toEntity(request);
     Device saved = repository.save(device);
     return mapper.toResponse(saved);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public DeviceResponse get(UUID id) {
+    return mapper.toResponse(findDevice(id));
+  }
+
+  private Device findDevice(UUID id) {
+    return repository
+        .findByIdAndDeletedFalse(id)
+        .orElseThrow(
+            () -> new DeviceNotFoundException("Device with id %s not found".formatted(id)));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<DeviceResponse> getAll() {
+    return repository.findAllByDeletedFalse().stream().map(mapper::toResponse).toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<DeviceResponse> getByBrand(String brand) {
+    return repository.findByBrandIgnoreCaseAndDeletedFalse(brand.trim()).stream().map(mapper::toResponse).toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<DeviceResponse> getByState(DeviceState state) {
+    return repository.findByStateAndDeletedFalse(state).stream().map(mapper::toResponse).toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<DeviceResponse> getByBrandAndState(String brand, DeviceState state) {
+    return repository
+            .findByBrandIgnoreCaseAndStateAndDeletedFalse(brand.trim(), state)
+            .stream()
+            .map(mapper::toResponse)
+            .toList();
   }
 }
